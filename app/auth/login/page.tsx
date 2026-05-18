@@ -74,10 +74,15 @@ export default function LoginPage() {
       }
 
       const scopes = ['read_products', 'read_orders', 'write_products']
-      const redirectUri = `${window.location.origin}/api/auth/callback`
+      
+      // Use configured redirect URL or fall back to current origin
+      const redirectUri = process.env.NEXT_PUBLIC_SHOPIFY_REDIRECT_URI || 
+        `${window.location.origin}/api/auth/callback`
 
       // Build OAuth URL with proper encoding
       const authUrl = `https://${shop}/admin/oauth/authorize?client_id=${apiKey}&scope=${scopes.join(',')}&redirect_uri=${encodeURIComponent(redirectUri)}`
+      
+      console.log('[v0] OAuth URL:', authUrl)
       window.location.href = authUrl
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')

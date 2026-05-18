@@ -1,0 +1,102 @@
+═══════════════════════════════════════════════════════════════════════════════
+  OAUTH ERROR FIX - "Redirect URI and application url must have matching hosts"
+═══════════════════════════════════════════════════════════════════════════════
+
+YOUR ERROR:
+───────────
+"Oauth error invalid_request: The redirect_uri and application url 
+must have matching hosts"
+
+ROOT CAUSE:
+───────────
+Your app is trying to send users to a callback URL that Shopify doesn't recognize.
+
+Example:
+  • Your app sends: http://localhost:3000/api/auth/callback
+  • Shopify expects: https://my-app.vercel.app/api/auth/callback
+  • Result: ERROR ❌
+
+SOLUTION IN 3 STEPS:
+────────────────────
+
+1. GET YOUR APP URL
+   ─────────────────
+   For Vercel: https://your-project.vercel.app
+   For Local:  http://localhost:3000
+   For v0:     Your preview URL from top of editor
+
+2. ADD REDIRECT URIS TO SHOPIFY
+   ────────────────────────────
+   a) Go to https://partners.shopify.com
+   b) Click Apps → Your Reviews Manager App
+   c) Go to Configuration tab
+   d) Find "Redirect URIs" section
+   e) Click "Add URI"
+   f) Enter: https://your-app-url/api/auth/callback
+   g) ALSO add: http://localhost:3000/api/auth/callback
+   h) Click SAVE button
+
+3. SET ENVIRONMENT VARIABLES (if on Vercel)
+   ───────────────────────────────────────
+   Vercel → Settings → Environment Variables
+   
+   Add:
+   NEXT_PUBLIC_SHOPIFY_REDIRECT_URI=https://your-app.vercel.app/api/auth/callback
+
+THAT'S IT! Now try logging in again.
+
+═══════════════════════════════════════════════════════════════════════════════
+
+IMPORTANT DETAILS:
+──────────────────
+
+URL Format:
+  ✅ https://my-app.vercel.app/api/auth/callback
+  ❌ https://my-app.vercel.app/api/auth/callback/  (extra slash)
+  ❌ http://my-app.vercel.app/api/auth/callback    (http instead of https)
+  ❌ https://my-app.vercel.app                     (missing /api/auth/callback)
+
+In Shopify Partner Dashboard:
+  ✅ Add BOTH urls:
+     - https://your-vercel-app.vercel.app/api/auth/callback
+     - http://localhost:3000/api/auth/callback
+  ❌ Only add one
+  ❌ Add URL but don't click Save
+
+Environment Variables:
+  ✅ Set NEXT_PUBLIC_SHOPIFY_REDIRECT_URI to your Vercel URL
+  ✅ Redeploy after changing env vars
+  ❌ Set it but don't redeploy
+  ❌ Use localhost URL in production
+
+═══════════════════════════════════════════════════════════════════════════════
+
+VERIFICATION CHECKLIST:
+──────────────────────
+
+□ Shopify Partner Dashboard has both redirect URIs listed
+□ URLs are exact match (character by character)
+□ No extra slashes or spaces
+□ Using https:// for production URLs
+□ Environment variables set in Vercel (if deployed)
+□ Vercel app redeployed after env var changes
+□ Browser cache cleared
+□ Not mixing localhost and production URLs
+
+═══════════════════════════════════════════════════════════════════════════════
+
+TEST THE FLOW:
+──────────────
+
+1. Go to your app login page
+2. Enter store name: my-actual-store-shop
+3. Click "Install App"
+4. ✅ You should be redirected to Shopify authorization page
+5. ✅ After authorizing, you should see the admin dashboard
+6. ❌ If still getting error, check the checklist above
+
+═══════════════════════════════════════════════════════════════════════════════
+
+DETAILED DOCUMENTATION:
+──────────────────────
+See: FIX_OAUTH_ERROR.md (in project root)
