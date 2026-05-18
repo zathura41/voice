@@ -33,12 +33,25 @@ After creating the app:
 
 ## Step 3: Configure Redirect URI
 
-1. In Shopify Partner Dashboard, find **Redirect URI** field
-2. Add your app's callback URL:
+**IMPORTANT**: This is a common source of errors. The redirect URI MUST match exactly.
+
+1. In Shopify Partner Dashboard, go to your app → **Configuration**
+2. Scroll to **Admin API access scopes**
+3. Find the **Redirect URIs** section
+4. Add BOTH of these URLs (for development AND production):
    ```
+   https://localhost:3000/api/auth/callback
    https://your-vercel-app.vercel.app/api/auth/callback
    ```
-   (Replace with your actual Vercel deployment URL)
+5. **Save** the changes
+
+**Note**: Replace `your-vercel-app` with your actual Vercel project URL.
+
+### If you see "The redirect_uri and application url must have matching hosts":
+- ✅ Make sure both the Shopify dashboard AND your app code use the same URL
+- ✅ Check for typos or extra slashes
+- ✅ Don't include `/admin` or query parameters
+- ✅ Use `https://` (not `http://`) for production
 
 ## Step 4: Set Up Environment Variables
 
@@ -49,9 +62,17 @@ NEXT_PUBLIC_SHOPIFY_API_KEY=your_client_id
 SHOPIFY_API_SECRET=your_client_secret
 SHOPIFY_APP_HANDLE=reviews-manager
 
+# Optional: Specify redirect URI if different from current origin
+NEXT_PUBLIC_SHOPIFY_REDIRECT_URI=https://your-vercel-app.vercel.app/api/auth/callback
+
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
+
+### Important: 
+- If you don't set `NEXT_PUBLIC_SHOPIFY_REDIRECT_URI`, the app uses the current domain
+- For production, set it to your Vercel URL
+- For local testing, it will use `http://localhost:3000/api/auth/callback`
 
 ### Getting Supabase Credentials:
 
@@ -112,6 +133,26 @@ export function ProductPage({ product }) {
 5. Update the redirect URI in Shopify Partner Dashboard with your production URL
 
 ## Troubleshooting
+
+### "The redirect_uri and application url must have matching hosts"
+
+**Issue**: OAuth error when trying to authorize
+**Solution**:
+1. **Check Shopify Partner Dashboard**:
+   - Go to your app → **Configuration**
+   - Find **Redirect URIs** section
+   - Add your callback URL: `https://your-app.vercel.app/api/auth/callback`
+   - Click **Save**
+
+2. **Verify Environment Variables**:
+   - In Vercel, check that `NEXT_PUBLIC_SHOPIFY_REDIRECT_URI` is set correctly
+   - If not set, update it to match your app's URL
+
+3. **Common Mistakes**:
+   - ❌ `http://` instead of `https://`
+   - ❌ Extra slashes: `/api/auth/callback/`
+   - ❌ Typos in domain name
+   - ❌ Using localhost for production
 
 ### "Invalid token" error
 
