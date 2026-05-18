@@ -15,17 +15,44 @@ export default function LoginPage() {
     setError(null)
 
     try {
-      // Normalize shop URL
-      let shop = shopUrl.trim().toLowerCase()
-      if (!shop.includes('.')) {
+      // Validate and normalize shop URL
+      let shop = shopUrl.trim().toLowerCase().replace(/\s+/g, '')
+      
+      // Remove protocol if user included it
+      shop = shop.replace(/^https?:\/\//, '')
+      shop = shop.replace(/\/admin.*/, '') // Remove /admin path if included
+      
+      if (!shop) {
+        throw new Error('Please enter a valid Shopify store name')
+      }
+
+      // Handle different input formats
+      if (shop.includes('myshopify.com')) {
+        // User entered full domain
+        if (!shop.match(/^[a-z0-9\-]+\.myshopify\.com$/)) {
+          throw new Error('Invalid Shopify store URL format. Use: "storename" or "storename.myshopify.com"')
+        }
+      } else if (shop.includes('.')) {
+        // User entered a custom domain - not supported in this flow
+        throw new Error('Please use your Shopify store name (e.g., "mystore") or full Shopify URL (e.g., "mystore.myshopify.com")')
+      } else {
+        // User entered just the store name - add .myshopify.com
+        if (!shop.match(/^[a-z0-9\-]+$/)) {
+          throw new Error('Store name can only contain letters, numbers, and hyphens')
+        }
         shop = `${shop}.myshopify.com`
       }
 
-      // Redirect to Shopify OAuth
+      // Validate API Key exists
       const apiKey = process.env.NEXT_PUBLIC_SHOPIFY_API_KEY
+      if (!apiKey) {
+        throw new Error('Shopify API key is not configured. Please contact support.')
+      }
+
       const scopes = ['read_products', 'read_orders', 'write_products']
       const redirectUri = `${window.location.origin}/api/auth/callback`
 
+      // Build OAuth URL with proper encoding
       const authUrl = `https://${shop}/admin/oauth/authorize?client_id=${apiKey}&scope=${scopes.join(',')}&redirect_uri=${encodeURIComponent(redirectUri)}`
       window.location.href = authUrl
     } catch (err) {
@@ -51,21 +78,27 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="shop" className="block text-sm font-medium text-gray-700 mb-2">
-              Shopify Store URL
+              Shopify Store Name
             </label>
             <input
               id="shop"
               type="text"
-              placeholder="your-store or your-store.myshopify.com"
+              placeholder="e.g., mystore or mystore.myshopify.com"
               value={shopUrl}
               onChange={(e) => setShopUrl(e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
               required
               disabled={loading}
+              autoComplete="off"
             />
-            <p className="text-xs text-gray-500 mt-1">
-              Enter your Shopify store name or full URL
-            </p>
+            <div className="text-xs text-gray-500 mt-2 space-y-1">
+              <p className="font-medium">Examples:</p>
+              <ul className="list-disc list-inside space-y-0.5">
+                <li><code className="bg-gray-100 px-1 rounded">mystore</code> (store name only)</li>
+                <li><code className="bg-gray-100 px-1 rounded">mystore.myshopify.com</code> (full domain)</li>
+              </ul>
+              <p className="mt-2 text-gray-600">Find your store name: Admin → Settings → General</p>
+            </div>
           </div>
 
           <button
