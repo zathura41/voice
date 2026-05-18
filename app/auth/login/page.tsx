@@ -21,24 +21,48 @@ export default function LoginPage() {
       // Remove protocol if user included it
       shop = shop.replace(/^https?:\/\//, '')
       shop = shop.replace(/\/admin.*/, '') // Remove /admin path if included
+      shop = shop.replace(/\/$/, '') // Remove trailing slash
       
       if (!shop) {
-        throw new Error('Please enter a valid Shopify store name')
+        throw new Error('Please enter your Shopify store name')
       }
 
       // Handle different input formats
       if (shop.includes('myshopify.com')) {
         // User entered full domain
         if (!shop.match(/^[a-z0-9\-]+\.myshopify\.com$/)) {
-          throw new Error('Invalid Shopify store URL format. Use: "storename" or "storename.myshopify.com"')
+          throw new Error(
+            'Invalid store URL format.\n\n' +
+            'Examples of valid formats:\n' +
+            '• mystore\n' +
+            '• mystore.myshopify.com\n' +
+            '• https://mystore.myshopify.com\n\n' +
+            'To find your store name:\n' +
+            '1. Go to Shopify Admin\n' +
+            '2. Click Settings → General\n' +
+            '3. Look for "Your Store" section'
+          )
         }
       } else if (shop.includes('.')) {
         // User entered a custom domain - not supported in this flow
-        throw new Error('Please use your Shopify store name (e.g., "mystore") or full Shopify URL (e.g., "mystore.myshopify.com")')
+        throw new Error(
+          'Custom domains are not supported yet.\n\n' +
+          'Please use your Shopify store name instead:\n' +
+          '• Find it in Shopify Admin → Settings → General\n' +
+          '• Enter just the name (e.g., "mystore")\n' +
+          '• Or use the full Shopify domain (e.g., "mystore.myshopify.com")'
+        )
       } else {
-        // User entered just the store name - add .myshopify.com
+        // User entered just the store name - validate and add .myshopify.com
         if (!shop.match(/^[a-z0-9\-]+$/)) {
-          throw new Error('Store name can only contain letters, numbers, and hyphens')
+          throw new Error(
+            'Store name can only contain lowercase letters, numbers, and hyphens.\n\n' +
+            'Example: "my-store" is valid, but "My Store!" is not.\n\n' +
+            'To find your correct store name:\n' +
+            '1. Go to Shopify Admin\n' +
+            '2. Click Settings → General\n' +
+            '3. Copy the store name from there'
+          )
         }
         shop = `${shop}.myshopify.com`
       }
@@ -70,7 +94,8 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-800 text-sm">
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm whitespace-pre-line">
+            <p className="font-semibold mb-2">Oops! There's an issue:</p>
             {error}
           </div>
         )}
@@ -91,13 +116,19 @@ export default function LoginPage() {
               disabled={loading}
               autoComplete="off"
             />
-            <div className="text-xs text-gray-500 mt-2 space-y-1">
-              <p className="font-medium">Examples:</p>
-              <ul className="list-disc list-inside space-y-0.5">
-                <li><code className="bg-gray-100 px-1 rounded">mystore</code> (store name only)</li>
-                <li><code className="bg-gray-100 px-1 rounded">mystore.myshopify.com</code> (full domain)</li>
+            <div className="text-xs text-gray-600 mt-3 space-y-2 bg-blue-50 p-3 rounded border border-blue-100">
+              <p className="font-semibold text-blue-900">How to find your store name:</p>
+              <ol className="list-decimal list-inside space-y-1 text-blue-800">
+                <li>Go to your Shopify Admin Dashboard</li>
+                <li>Click <strong>Settings</strong> (bottom left)</li>
+                <li>Click <strong>General</strong></li>
+                <li>Copy your store URL from "Your Store" section</li>
+              </ol>
+              <p className="font-semibold text-blue-900 mt-2">Then enter one of these:</p>
+              <ul className="list-disc list-inside space-y-1 text-blue-800">
+                <li><code className="bg-white px-1 rounded border">mystore</code> — just the name</li>
+                <li><code className="bg-white px-1 rounded border">mystore.myshopify.com</code> — full domain</li>
               </ul>
-              <p className="mt-2 text-gray-600">Find your store name: Admin → Settings → General</p>
             </div>
           </div>
 
